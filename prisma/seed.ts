@@ -3,12 +3,16 @@ import { PrismaClient } from '../app/generated/prisma/client'
 
 const prisma = new PrismaClient()
 
+const PASSWORD = '$2b$12$zFOF.MZOrc3tYbteD31.xuS4hXy7PT9bUXoQSqnlL7kPYdJHAcWf6'
+
 async function main() {
-  const alice = await prisma.user.create({
-    data: {
+  const alice = await prisma.user.upsert({
+    where: { email: 'alice@example.com' },
+    update: {},
+    create: {
       username: 'alice_santos',
       email: 'alice@example.com',
-      password: 'hashed_placeholder',
+      password: PASSWORD,
       first_name: 'Alice',
       last_name: 'Santos',
       address: '123 Main St, Manila',
@@ -36,11 +40,13 @@ async function main() {
     },
   })
 
-  const bob = await prisma.user.create({
-    data: {
+  const bob = await prisma.user.upsert({
+    where: { email: 'bob@example.com' },
+    update: {},
+    create: {
       username: 'bob_reyes',
       email: 'bob@example.com',
-      password: 'hashed_placeholder',
+      password: PASSWORD,
       first_name: 'Bob',
       last_name: 'Reyes',
       address: '456 Rizal Ave, Cebu',

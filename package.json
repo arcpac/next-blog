@@ -11,6 +11,7 @@
   "dependencies": {
     "@prisma/client": "^6.19.3",
     "bcrypt": "^6.0.0",
+    "jose": "^6.2.3",
     "next": "16.2.9",
     "next-safe-action": "^8.5.4",
     "prisma": "^6.19.3",
