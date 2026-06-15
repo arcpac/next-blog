@@ -11,8 +11,8 @@ export default function Header() {
           <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-50 transition-colors">
             Home
           </Link>
-          <Link href="/posts" className="hover:text-zinc-900 dark:hover:text-zinc-50 transition-colors">
-            Posts
+          <Link href="/products" className="hover:text-zinc-900 dark:hover:text-zinc-50 transition-colors">
+            Products
           </Link>
         </nav>
       </div>
