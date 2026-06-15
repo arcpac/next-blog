@@ -8,133 +8,34 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model customer_group_memberships {
-  customerId      String
-  customerGroupId String
-  customer_groups customer_groups @relation(fields: [customerGroupId], references: [id], onDelete: Cascade)
-  customers       customers       @relation(fields: [customerId], references: [id], onDelete: Cascade)
-
-  @@id([customerId, customerGroupId])
-}
-
-model customer_groups {
-  id                         String                       @id
-  name                       String                       @unique
-  customer_group_memberships customer_group_memberships[]
-  pricing_profiles           pricing_profiles[]
-}
-
-model customers {
-  id                         String                       @id
-  name                       String
-  customer_group_memberships customer_group_memberships[]
-  pricing_profiles           pricing_profiles[]
-}
-
-model invite_tokens {
-  id        String   @id
-  tokenHash String   @unique
-  userId    String
-  expiresAt DateTime
-  used      Boolean  @default(false)
-  createdAt DateTime @default(now())
-  users     users    @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model password_reset_tokens {
-  id        String   @id
-  tokenHash String   @unique
-  userId    String
-  expiresAt DateTime
-  used      Boolean  @default(false)
-  createdAt DateTime @default(now())
-  users     users    @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model pricing_profile_items {
-  id               String           @id
-  profileId        String
-  productId        String
-  basePrice        Decimal          @db.Decimal(10, 2)
-  adjustedPrice    Decimal          @db.Decimal(10, 2)
-  products         products         @relation(fields: [productId], references: [id])
-  pricing_profiles pricing_profiles @relation(fields: [profileId], references: [id], onDelete: Cascade)
-
-  @@unique([profileId, productId])
-}
-
-model pricing_profiles {
-  id                    String                  @id
-  name                  String
-  customerScope         String
-  customerId            String?
-  customerGroupId       String?
-  adjustmentType        String
-  adjustmentDirection   String
-  adjustmentValue       Decimal                 @db.Decimal(10, 4)
-  productScope          String
-  productFilter         Json?
-  createdAt             DateTime                @default(now())
-  updatedAt             DateTime
-  effectiveFrom         DateTime?
-  effectiveTo           DateTime?
-  pricing_profile_items pricing_profile_items[]
-  customer_groups       customer_groups?        @relation(fields: [customerGroupId], references: [id])
-  customers             customers?              @relation(fields: [customerId], references: [id])
-  profile_audit_logs    profile_audit_logs[]
-}
-
-model products {
-  id                    String                  @id
-  title                 String
-  sku                   String                  @unique
-  subCategory           String
-  segment               String
-  brand                 String
-  basePrice             Decimal                 @db.Decimal(10, 2)
-  pricing_profile_items pricing_profile_items[]
-}
-
-model profile_audit_logs {
-  id               String           @id
-  profileId        String
-  action           String
-  payload          Json?
-  createdAt        DateTime         @default(now())
-  pricing_profiles pricing_profiles @relation(fields: [profileId], references: [id], onDelete: Cascade)
-}
-
-model resolved_batches {
-  id         String   @id
-  customerId String
-  s3Key      String
+model User {
+  id         String   @id @default(cuid())
+  username   String   @unique
+  email      String   @unique
+  password   String
+  first_name String
+  last_name  String
+  picture    String?
+  address    String?
   createdAt  DateTime @default(now())
-
-  @@index([customerId, createdAt])
+  posts      Post[]
 }
 
-model resolved_price_logs {
-  id              String   @id
-  customerId      String
-  productId       String
-  resolvedPrice   Decimal? @db.Decimal(10, 2)
-  sourceProfileId String?
-  matchScore      Int?
-  createdAt       DateTime @default(now())
+model Post {
+  id        String    @id @default(cuid())
+  title     String
+  content   String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  authorId  String
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments  Comment[]
 }
 
-model users {
-  id                    String                  @id
-  email                 String                  @unique
-  passwordHash          String
-  createdAt             DateTime                @default(now())
-  role                  Role                    @default(STAFF)
-  invite_tokens         invite_tokens[]
-  password_reset_tokens password_reset_tokens[]
-}
-
-enum Role {
-  SUPER_ADMIN
-  STAFF
-  ADMIN
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
 }
