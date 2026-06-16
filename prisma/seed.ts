@@ -79,7 +79,76 @@ The standard chunk of Lorem Ipsum used since 1966 is reproduced below for those 
     },
   });
 
-  console.log("Seeded:", { alice: alice.id, bob: bob.id });
+  const books = await Promise.all([
+    prisma.book.upsert({
+      where: { id: "book-001" },
+      update: {},
+      create: {
+        id: "book-001",
+        title: "Clean Code",
+        author: "Robert C. Martin",
+        description: "A handbook of agile software craftsmanship covering naming, functions, and refactoring.",
+        price: 9.99,
+      },
+    }),
+    prisma.book.upsert({
+      where: { id: "book-002" },
+      update: {},
+      create: {
+        id: "book-002",
+        title: "The Pragmatic Programmer",
+        author: "David Thomas & Andrew Hunt",
+        description: "From journeyman to master — timeless lessons for modern software development.",
+        price: 12.99,
+      },
+    }),
+    prisma.book.upsert({
+      where: { id: "book-003" },
+      update: {},
+      create: {
+        id: "book-003",
+        title: "You Don't Know JS",
+        author: "Kyle Simpson",
+        description: "A deep dive into the core mechanisms of JavaScript.",
+        price: 7.99,
+      },
+    }),
+    prisma.book.upsert({
+      where: { id: "book-004" },
+      update: {},
+      create: {
+        id: "book-004",
+        title: "Designing Data-Intensive Applications",
+        author: "Martin Kleppmann",
+        description: "The big ideas behind reliable, scalable, and maintainable systems.",
+        price: 14.99,
+      },
+    }),
+    prisma.book.upsert({
+      where: { id: "book-005" },
+      update: {},
+      create: {
+        id: "book-005",
+        title: "Structure and Interpretation of Computer Programs",
+        author: "Abelson & Sussman",
+        description: "The legendary MIT intro to computer science using Scheme.",
+        price: 6.99,
+      },
+    }),
+    prisma.book.upsert({
+      where: { id: "book-006" },
+      update: {},
+      create: {
+        id: "book-006",
+        title: "Refactoring",
+        author: "Martin Fowler",
+        description: "Improving the design of existing code with disciplined techniques.",
+        price: 11.99,
+      },
+    }),
+  ]);
+
+  console.log("Seeded:", { alice: alice.id, bob: bob.id, books: books.length });
 }
 
 main()
