@@ -1,26 +1,34 @@
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
-import { decrypt } from '@/lib/session'
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { decrypt } from "@/lib/session";
 
-const protectedRoutes = ['/blogs/new', '/posts/new', '/dashboard']
-const authRoutes = ['/login', '/register']
+const publicRoutes = ["/login", "/register", "/dashboard"];
 
 export default async function proxy(req: NextRequest) {
-  const path = req.nextUrl.pathname
-  const token = req.cookies.get('session')?.value
-  const session = token ? await decrypt(token) : null
+  const path = req.nextUrl.pathname;
+  const token = req.cookies.get("session")?.value;
+  const session = token ? await decrypt(token) : null;
+  const needAuthPath = !publicRoutes.includes(path) && !session?.userId;
 
-  if (protectedRoutes.some(r => path.startsWith(r)) && !session?.userId) {
-    return NextResponse.redirect(new URL('/login', req.nextUrl))
+  if (needAuthPath) {
+    const loginUrl = new URL("/login", req.nextUrl);
+    loginUrl.searchParams.set("from", path);
+    return NextResponse.redirect(loginUrl);
+  }
+  const isPublicRoute = publicRoutes.includes(path);
+  if (!isPublicRoute && !session?.userId) {
+    return NextResponse.redirect(new URL("/login", req.nextUrl));
   }
 
-  if (authRoutes.includes(path) && session?.userId) {
-    return NextResponse.redirect(new URL('/blogs', req.nextUrl))
+  if (
+    publicRoutes.includes(path) &&
+    session?.userId &&
+    (path === "/login" || path === "/register")
+  ) {
+    return NextResponse.redirect(new URL("/blogs", req.nextUrl));
   }
-
-  return NextResponse.next()
 }
 
 export const config = {
-  matcher: ['/((?!api|_next/static|_next/image|.*\\.png$).*)'],
-}
+  matcher: ["/((?!api|_next/static|_next/image|.*\\.png$).*)"],
+};

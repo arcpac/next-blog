@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { getSession } from "@/lib/session";
 import { logoutUser } from "@/app/actions/logout";
+import { getUserById } from "@/lib/user";
 
 export default async function Header() {
   const session = await getSession();
+  const user = session?.userId ? await getUserById(session.userId) : null;
 
   return (
     <header className="border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
@@ -18,12 +20,17 @@ export default async function Header() {
           <Link href="/blogs" className="hover:text-zinc-900 dark:hover:text-zinc-50 transition-colors">
             Blogs
           </Link>
-          {session?.userId ? (
-            <form action={logoutUser}>
-              <button type="submit" className="hover:text-zinc-900 dark:hover:text-zinc-50 transition-colors">
-                Logout
-              </button>
-            </form>
+          {user ? (
+            <>
+              <span className="text-zinc-900 dark:text-zinc-50 font-medium">
+                {user.username}
+              </span>
+              <form action={logoutUser}>
+                <button type="submit" className="hover:text-zinc-900 dark:hover:text-zinc-50 transition-colors">
+                  Logout
+                </button>
+              </form>
+            </>
           ) : (
             <>
               <Link href="/register" className="hover:text-zinc-900 dark:hover:text-zinc-50 transition-colors">

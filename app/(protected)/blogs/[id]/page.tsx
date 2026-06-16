@@ -1,12 +1,16 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { prisma } from '../../../lib/prisma'
+import { prisma } from '../../../../lib/prisma'
+import { verifySession } from '@/lib/auth'
+import { DeleteCommentButton } from '@/components/DeleteCommentButton'
 
 type PostPageProps = {
     params: Promise<{ id: string }>
 }
 
 export default async function BlogPage({ params }: PostPageProps) {
+    const { userId } = await verifySession()
+
     const { id } = await params
 
     const post = await prisma.post.findUnique({
@@ -52,9 +56,14 @@ export default async function BlogPage({ params }: PostPageProps) {
                                 className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900"
                             >
                                 <p className="text-sm text-zinc-700 dark:text-zinc-300">{comment.content}</p>
-                                <span className="mt-1 block text-xs text-zinc-400 dark:text-zinc-500">
-                                    {new Date(comment.createdAt).toLocaleDateString()}
-                                </span>
+                                <div className="mt-1 flex items-center justify-between">
+                                    <span className="text-xs text-zinc-400 dark:text-zinc-500">
+                                        {new Date(comment.createdAt).toLocaleDateString()}
+                                    </span>
+                                    {userId === post.authorId && (
+                                        <DeleteCommentButton commentId={comment.id} />
+                                    )}
+                                </div>
                             </li>
                         ))}
                     </ul>

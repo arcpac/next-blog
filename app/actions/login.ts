@@ -8,7 +8,7 @@ import { createSession } from '@/lib/session'
 
 export const loginUser = actionClient
   .schema(LoginSchema)
-  .action(async ({ parsedInput: { email, password } }) => {
+  .action(async ({ parsedInput: { email, password, from } }) => {
     const user = await prisma.user.findUnique({ where: { email } })
     if (!user) return { failure: 'Invalid credentials.' }
 
@@ -16,5 +16,6 @@ export const loginUser = actionClient
     if (!valid) return { failure: 'Invalid credentials.' }
 
     await createSession(user.id)
-    redirect('/blogs')
+    const dest = from && from.startsWith('/') && !from.startsWith('//') ? from : '/blogs'
+    redirect(dest)
   })
