@@ -23,7 +23,7 @@ export default async function BlogPage({ params }: PostPageProps) {
     return (
         <div className="max-w-3xl mx-auto px-6 py-12">
             <Link
-                href="/products"
+                href="/blogs"
                 className="inline-flex items-center gap-1 text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-50 transition-colors mb-8"
             >
                 ← Back to posts
